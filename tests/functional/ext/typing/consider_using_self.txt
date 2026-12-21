@@ -1,0 +1,2 @@
+consider-using-self:8:27:8:34:Counter.increment:Consider using Self as the return annotation:HIGH
+consider-using-self:11:23:11:32:Counter.reset:Consider using Self as the return annotation:HIGH

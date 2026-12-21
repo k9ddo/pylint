@@ -140,6 +140,11 @@ class TypingChecker(BaseChecker):
             "Emitted when types have default type args which can be omitted. "
             "Mainly used for `typing.Generator` and `typing.AsyncGenerator`.",
         ),
+        "R6008": (
+            "Consider using Self as the return annotation",
+            "consider-using-self",
+            "Use typing.Self for methods that return the current instance.",
+        ),
     }
     options = (
         (
@@ -242,6 +247,37 @@ class TypingChecker(BaseChecker):
             self._check_broken_noreturn(node)
         if self._should_check_callable and node.attrname == "Callable":
             self._check_broken_callable(node)
+
+    @only_required_for_messages("consider-using-self")
+    def visit_functiondef(self, node: nodes.FunctionDef) -> None:
+        """Suggest Self only when every explicit return yields the receiver."""
+        if (
+            self.linter.config.py_version < (3, 11)
+            or not isinstance(node.parent, nodes.ClassDef)
+            or node.type != "method"
+            or not node.args.arguments
+            or node.is_generator()
+        ):
+            return
+        annotation = node.returns
+        match annotation:
+            case nodes.Name(name=name) | nodes.Const(value=name):
+                if name != node.parent.name:
+                    return
+            case _:
+                return
+
+        receiver = node.args.arguments[0].name
+        if len(node.locals.get(receiver, ())) != 1:
+            return
+        returns = list(node.nodes_of_class(nodes.Return, skip_klass=nodes.FunctionDef))
+        if returns and all(
+            isinstance(ret.value, nodes.Name) and ret.value.name == receiver
+            for ret in returns
+        ):
+            self.add_message("consider-using-self", node=annotation, confidence=HIGH)
+
+    visit_asyncfunctiondef = visit_functiondef
 
     @only_required_for_messages("redundant-typehint-argument")
     def visit_annassign(self, node: nodes.AnnAssign) -> None:

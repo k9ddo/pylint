@@ -718,6 +718,8 @@ Typing checker Messages
 :unnecessary-default-type-args (R6007): *Type `%s` has unnecessary default type args. Change it to `%s`.*
   Emitted when types have default type args which can be omitted. Mainly used
   for `typing.Generator` and `typing.AsyncGenerator`.
+:consider-using-self (R6008): *Consider using Self as the return annotation*
+  Use typing.Self for methods that return the current instance.
 
 
 .. _pylint.extensions.while_used:

@@ -1,0 +1,4 @@
+Suggest ``typing.Self`` in the typing extension when an instance method
+annotated with its class returns the receiver on Python 3.11 or later.
+
+Closes #8333
