@@ -246,6 +246,24 @@ class NameChecker(_BasicChecker):
 
     _options: Options = (
         (
+            "good-method-names",
+            {
+                "default": (),
+                "type": "csv",
+                "metavar": "<names>",
+                "help": "Additional method names to accept, separated by a comma.",
+            },
+        ),
+        (
+            "good-property-names",
+            {
+                "default": (),
+                "type": "csv",
+                "metavar": "<names>",
+                "help": "Additional property names to accept, separated by a comma.",
+            },
+        ),
+        (
             "good-names",
             {
                 "default": ("i", "j", "k", "ex", "Run", "_"),
@@ -736,6 +754,14 @@ class NameChecker(_BasicChecker):
                     return True
             return False
 
+        if node_type == "method" and name in self.linter.config.good_method_names:
+            return
+        if (
+            node_type == "attr"
+            and isinstance(node, nodes.FunctionDef)
+            and name in self.linter.config.good_property_names
+        ):
+            return
         if self._name_allowed_by_regex(name=name):
             return
         if self._name_disallowed_by_regex(name=name):

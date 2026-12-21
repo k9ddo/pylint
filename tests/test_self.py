@@ -203,6 +203,36 @@ class TestRunTC:
             ["--exit-zero", join(HERE, "regrtest_data", "syntax_error.py")], code=0
         )
 
+    def test_good_method_and_property_names(self, tmp_path: Path) -> None:
+        module = tmp_path / "model.py"
+        module.write_text(
+            "class Model:\n"
+            "    @property\n"
+            "    def UserID(self): return 1\n"
+            "    def SaveItem(self): pass\n"
+            "class Other:\n"
+            "    def UserID(self): pass\n"
+            "    @property\n"
+            "    def SaveItem(self): return 1\n",
+            encoding="utf-8",
+        )
+        out = StringIO()
+        self._runtest(
+            [
+                "--disable=all",
+                "--enable=invalid-name",
+                "--good-method-names=SaveItem",
+                "--good-property-names=UserID",
+                str(module),
+            ],
+            out=out,
+            code=16,
+        )
+        output = out.getvalue()
+        assert output.count("C0103") == 2
+        assert ":6:4: C0103" in output
+        assert ":8:4: C0103" in output
+
     def test_nonexistent_config_file(self) -> None:
         self._runtest(["--rcfile=/tmp/this_file_does_not_exist"], code=32)
 
