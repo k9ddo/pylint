@@ -1,0 +1,4 @@
+Add the opt-in ``used-dummy-variable`` warning for reads of local dummy
+variables prefixed with ``unused_`` or ``ignored_``.
+
+Closes #3418

@@ -1576,3 +1576,5 @@ Variables checker Messages
   Invalid assignment to self or cls in instance or class method respectively.
 :unbalanced-dict-unpacking (W0644): *Possible unbalanced dict unpacking with %s: left side has %d label%s, right side has %d value%s*
   Used when there is an unbalanced dict unpacking in assignment or for loop
+:used-dummy-variable (W0645): *Variable %r marked as unused is read*
+  Rename a variable when its name no longer reflects its use.

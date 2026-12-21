@@ -1,0 +1,2 @@
+used-dummy-variable:7:10:7:22:show:Variable 'unused_value' marked as unused is read:HIGH
+used-dummy-variable:12:20:12:33:unpack:Variable 'ignored_entry' marked as unused is read:HIGH

@@ -638,6 +638,12 @@ MSGS: dict[str, MessageDefinitionTuple] = {
         "Emitted when an index used on an iterable goes beyond the length of that "
         "iterable.",
     ),
+    "W0645": (
+        "Variable %r marked as unused is read",
+        "used-dummy-variable",
+        "Rename a variable when its name no longer reflects its use.",
+        {"default_enabled": False},
+    ),
     "W0644": (
         "Possible unbalanced dict unpacking with %s: "
         "left side has %d label%s, right side has %d value%s",
@@ -1986,6 +1992,20 @@ class VariablesChecker(BaseChecker):
             # name node from an astroid built from live code, skip
             assert not stmt.root().file.endswith(".py")
             return
+
+        if (
+            isinstance(node, nodes.Name)
+            and node.name.startswith(("unused_", "ignored_"))
+            and self.linter.config.dummy_variables_rgx.match(node.name)
+            and self.linter.is_message_enabled("used-dummy-variable")
+        ):
+            scope, definitions = node.lookup(node.name)
+            if isinstance(scope, nodes.FunctionDef) and any(
+                isinstance(definition, nodes.AssignName) for definition in definitions
+            ):
+                self.add_message(
+                    "used-dummy-variable", node=node, args=(node.name,), confidence=HIGH
+                )
 
         self._undefined_and_used_before_checker(node, stmt)
         self._loopvar_name(node)
