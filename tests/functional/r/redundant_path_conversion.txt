@@ -1,0 +1,2 @@
+redundant-path-conversion:6:10:6:19::Pass the path directly to open instead of converting it to a string:INFERENCE
+redundant-path-conversion:9:15:9:36::Pass the path directly to open instead of converting it to a string:INFERENCE

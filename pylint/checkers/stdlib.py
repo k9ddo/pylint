@@ -599,6 +599,11 @@ class StdlibChecker(DeprecatedMixin, BaseChecker):
         **DeprecatedMixin.DEPRECATED_CLASS_MESSAGE,
         **DeprecatedMixin.DEPRECATED_DECORATOR_MESSAGE,
         **DeprecatedMixin.DEPRECATED_ATTRIBUTE_MESSAGE,
+        "R1521": (
+            "Pass the path directly to open instead of converting it to a string",
+            "redundant-path-conversion",
+            "The built-in open function accepts pathlib paths directly.",
+        ),
         "W1501": (
             '"%s" is not a valid mode for open.',
             "bad-open-mode",
@@ -795,6 +800,7 @@ class StdlibChecker(DeprecatedMixin, BaseChecker):
         "subprocess-popen-preexec-fn",
         "subprocess-run-check",
         "deprecated-class",
+        "redundant-path-conversion",
         "unspecified-encoding",
         "forgotten-debug-statement",
     )
@@ -976,6 +982,36 @@ class StdlibChecker(DeprecatedMixin, BaseChecker):
         }:
             self.add_message("boolean-datetime", node=node)
 
+    def _check_path_conversion(self, node: nodes.Call) -> None:
+        try:
+            argument = utils.get_argument_from_call(node, position=0, keyword="file")
+        except utils.NoSuchArgumentError:
+            return
+        if (
+            not isinstance(argument, nodes.Call)
+            or len(argument.args) != 1
+            or argument.keywords
+        ):
+            return
+        converter = utils.safe_infer(argument.func)
+        if (
+            not isinstance(converter, nodes.ClassDef)
+            or converter.qname() != "builtins.str"
+        ):
+            return
+        path = utils.safe_infer(argument.args[0])
+        if (
+            isinstance(path, astroid.Instance)
+            and path._proxied.root().name in PATHLIB_MODULE
+            and (
+                path._proxied.name == "PurePath"
+                or any(base.name == "PurePath" for base in path._proxied.ancestors())
+            )
+        ):
+            self.add_message(
+                "redundant-path-conversion", node=argument, confidence=INFERENCE
+            )
+
     def _check_open_call(
         self, node: nodes.Call, open_module: str, func_name: str
     ) -> None:
@@ -984,6 +1020,7 @@ class StdlibChecker(DeprecatedMixin, BaseChecker):
         confidence = HIGH
         try:
             if open_module == "_io":
+                self._check_path_conversion(node)
                 mode_arg = utils.get_argument_from_call(
                     node, position=1, keyword="mode"
                 )

@@ -1,0 +1,3 @@
+Add ``redundant-path-conversion`` for calls to ``open`` that wrap a pathlib path in ``str``.
+
+Closes #5289

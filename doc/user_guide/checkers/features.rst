@@ -1122,6 +1122,8 @@ Stdlib checker Messages
 :singledispatchmethod-function (E1520): *singledispatchmethod decorator should not be used with functions, use singledispatch instead.*
   singledispatchmethod should decorate class/instance methods and not
   functions. Use singledispatch for those cases.
+:redundant-path-conversion (R1521): *Pass the path directly to open instead of converting it to a string*
+  The built-in open function accepts pathlib paths directly.
 :bad-open-mode (W1501): *"%s" is not a valid mode for open.*
   Python supports: r, w, a[, x] modes with b, +, and U (only with r) options.
   See https://docs.python.org/3/library/functions.html#open
