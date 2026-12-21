@@ -529,6 +529,7 @@ All messages in the convention category:
    convention/empty-docstring
    convention/import-outside-toplevel
    convention/import-private-name
+   convention/incomplete-float-literal
    convention/invalid-characters-in-docstring
    convention/invalid-name
    convention/line-too-long
