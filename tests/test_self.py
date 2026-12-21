@@ -1859,6 +1859,27 @@ class TestCallbackOptions:
         run = Run([str(UNNECESSARY_LAMBDA), "--verbose"], exit=False)
         assert run.verbose
 
+    @pytest.mark.parametrize(
+        ("filename", "config", "enabled"),
+        [
+            ("pyproject.toml", "[tool.pylint.main]\nenable-all-extensions = true", True),
+            ("pyproject.toml", "[tool.pylint.main]\nenable-all-extensions = false", False),
+            ("pylintrc", "[MAIN]\nenable-all-extensions=yes", True),
+            ("pylintrc", "[MAIN]\nenable-all-extensions=no", False),
+        ],
+    )
+    def test_enable_all_extensions_in_config(
+        self, tmp_path: Path, filename: str, config: str, enabled: bool
+    ) -> None:
+        rcfile = tmp_path / filename
+        rcfile.write_text(config, encoding="utf-8")
+        runner = Run(
+            [f"--rcfile={rcfile}", join(HERE, "regrtest_data", "empty.py")],
+            exit=False,
+        )
+        plugins = runner.linter.config.load_plugins
+        assert ("pylint.extensions.while_used" in plugins) is enabled
+
     @staticmethod
     def test_enable_all_extensions() -> None:
         """Test to see if --enable-all-extensions does indeed load all extensions."""

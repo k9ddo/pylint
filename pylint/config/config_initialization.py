@@ -13,12 +13,14 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from pylint import reporters
+from pylint.config.argument import YES_VALUES
 from pylint.config.config_file_parser import _ConfigurationFileParser
 from pylint.config.exceptions import (
     ArgumentPreprocessingError,
     _UnrecognizedOptionError,
 )
 from pylint.config.find_default_config_files import find_default_py_version
+from pylint.config.utils import _extension_names
 from pylint.utils import utils
 
 if TYPE_CHECKING:
@@ -86,6 +88,8 @@ def _config_initialization(  # pylint: disable=too-many-statements
     # Load plugins if specified in the config file
     if "load-plugins" in config_data:
         linter.load_plugin_modules(utils._splitstrip(config_data["load-plugins"]))
+    if config_data.get("enable-all-extensions", "").lower() in YES_VALUES:
+        linter.load_plugin_modules(_extension_names())
 
     # 'py-version' falls back to the interpreter running pylint, but the project
     # being linted usually supports an older one and says so in its metadata.

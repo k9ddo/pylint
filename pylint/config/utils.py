@@ -7,7 +7,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -175,14 +175,19 @@ def _set_verbose_mode(run: Run, value: str | None) -> None:
     run.verbose = True
 
 
+def _extension_names() -> Iterator[str]:
+    """Yield the bundled extension modules exposed by the command line."""
+    for filename in Path(extensions.__file__).parent.iterdir():
+        if filename.suffix == ".py" and not filename.stem.startswith("_"):
+            yield f"pylint.extensions.{filename.stem}"
+
+
 def _enable_all_extensions(run: Run, value: str | None) -> None:
     """Enable all extensions."""
     assert value is None
-    for filename in Path(extensions.__file__).parent.iterdir():
-        if filename.suffix == ".py" and not filename.stem.startswith("_"):
-            extension_name = f"pylint.extensions.{filename.stem}"
-            if extension_name not in run._plugins:
-                run._plugins.append(extension_name)
+    for extension_name in _extension_names():
+        if extension_name not in run._plugins:
+            run._plugins.append(extension_name)
 
 
 PREPROCESSABLE_OPTIONS: dict[
