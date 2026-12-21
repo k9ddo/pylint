@@ -1,0 +1,6 @@
+Enable ``unexpected-docstring-style`` in ``docparams`` to flag function docstrings
+whose detected style differs from ``default-docstring-type``.
+
+Closes #4617
+
+Closes #8023

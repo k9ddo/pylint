@@ -127,6 +127,12 @@ class DocstringParameterChecker(BaseChecker):
             "missing-any-param-doc",
             "Please add parameter and/or type documentation.",
         ),
+        "W9024": (
+            'Expected "%s" docstring style',
+            "unexpected-docstring-style",
+            "Use the configured default docstring style for function documentation.",
+            {"default_enabled": False},
+        ),
     }
 
     options = (
@@ -211,6 +217,17 @@ class DocstringParameterChecker(BaseChecker):
         # skip functions smaller than 'docstring-min-length'
         if self._is_shorter_than_min_length(node):
             return
+
+        style = self.linter.config.default_docstring_type
+        # NumPy inherits from Google and Epytext from Sphinx, so compare exact styles.
+        detected_style = type(node_doc)
+        if style != "default" and detected_style is not utils.DOCSTRING_TYPES[style]:
+            self.add_message(
+                "unexpected-docstring-style",
+                node=node,
+                args=(style,),
+                confidence=HIGH,
+            )
 
         self.check_functiondef_params(node, node_doc)
         self.check_functiondef_returns(node, node_doc)

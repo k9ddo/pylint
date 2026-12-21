@@ -645,6 +645,8 @@ Parameter Documentation checker Messages
   Please remove the ignored parameter type documentation.
 :missing-any-param-doc (W9021): *Missing any documentation in "%s"*
   Please add parameter and/or type documentation.
+:unexpected-docstring-style (W9024): *Expected "%s" docstring style*
+  Use the configured default docstring style for function documentation.
 
 
 .. _pylint.extensions.redefined_loop_name:

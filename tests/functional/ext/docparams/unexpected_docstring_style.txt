@@ -1,0 +1,2 @@
+unexpected-docstring-style:4:0:4:8:show:"Expected ""google"" docstring style":HIGH
+unexpected-docstring-style:21:0:21:10:render:"Expected ""google"" docstring style":HIGH
