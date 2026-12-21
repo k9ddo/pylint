@@ -718,6 +718,8 @@ Typing checker Messages
 :unnecessary-default-type-args (R6007): *Type `%s` has unnecessary default type args. Change it to `%s`.*
   Emitted when types have default type args which can be omitted. Mainly used
   for `typing.Generator` and `typing.AsyncGenerator`.
+:single-element-tuple-annotation (R6008): *`%s` denotes a one-element tuple. Consider `%s` for variable length.*
+  Used when a tuple literal has a different length than its annotation.
 
 
 .. _pylint.extensions.while_used:

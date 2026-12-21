@@ -203,6 +203,33 @@ class TestRunTC:
             ["--exit-zero", join(HERE, "regrtest_data", "syntax_error.py")], code=0
         )
 
+    @pytest.mark.parametrize(
+        ("source", "code"),
+        [
+            ("x: tuple[int] = (1, 2)", 8),
+            ("from typing import Tuple\nx: Tuple[int] = ()", 8),
+            ("x: tuple[int] = (1,)", 0),
+            ("x: tuple[int, ...] = (1, 2)", 0),
+            ("x: tuple[int, int] = (1, 2)", 0),
+            ("x: tuple[int] = (*range(1), 2)", 0),
+            ("x: list[int] = (1, 2)", 0),
+        ],
+    )
+    def test_single_element_tuple_annotation(
+        self, tmp_path: Path, source: str, code: int
+    ) -> None:
+        module = tmp_path / "tuple_example.py"
+        module.write_text(source, encoding="utf-8")
+        self._runtest(
+            [
+                "--load-plugins=pylint.extensions.typing",
+                "--disable=all",
+                "--enable=single-element-tuple-annotation",
+                str(module),
+            ],
+            code=code,
+        )
+
     def test_nonexistent_config_file(self) -> None:
         self._runtest(["--rcfile=/tmp/this_file_does_not_exist"], code=32)
 

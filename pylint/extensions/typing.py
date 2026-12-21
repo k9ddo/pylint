@@ -140,6 +140,11 @@ class TypingChecker(BaseChecker):
             "Emitted when types have default type args which can be omitted. "
             "Mainly used for `typing.Generator` and `typing.AsyncGenerator`.",
         ),
+        "R6008": (
+            "`%s` denotes a one-element tuple. Consider `%s` for variable length.",
+            "single-element-tuple-annotation",
+            "Used when a tuple literal has a different length than its annotation.",
+        ),
     }
     options = (
         (
@@ -243,9 +248,32 @@ class TypingChecker(BaseChecker):
         if self._should_check_callable and node.attrname == "Callable":
             self._check_broken_callable(node)
 
-    @only_required_for_messages("redundant-typehint-argument")
+    @only_required_for_messages(
+        "redundant-typehint-argument", "single-element-tuple-annotation"
+    )
     def visit_annassign(self, node: nodes.AnnAssign) -> None:
         annotation = node.annotation
+        if (
+            isinstance(node.value, nodes.Tuple)
+            and len(node.value.elts) != 1
+            and not any(isinstance(item, nodes.Starred) for item in node.value.elts)
+            and isinstance(annotation, nodes.Subscript)
+            and isinstance(annotation.slice, (nodes.Name, nodes.Attribute))
+        ):
+            inferred = safe_infer(annotation.value)
+            if isinstance(inferred, nodes.ClassDef) and inferred.qname() in {
+                "builtins.tuple",
+                "typing.Tuple",
+            }:
+                name = annotation.value.as_string()
+                suggestion = f"{name}[{annotation.slice.as_string()}, ...]"
+                self.add_message(
+                    "single-element-tuple-annotation",
+                    node=annotation,
+                    args=(annotation.as_string(), suggestion),
+                    confidence=INFERENCE,
+                )
+
         if self._is_deprecated_union_annotation(annotation, "Optional"):
             if self._is_optional_none_annotation(annotation):
                 self.add_message(
