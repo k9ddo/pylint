@@ -1,0 +1,3 @@
+Warn when Unicode compatibility normalization changes an identifier.
+
+Refs #4906

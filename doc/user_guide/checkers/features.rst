@@ -858,6 +858,8 @@ Nonascii-Checker checker Messages
   Under python 3.5, PEP 3131 allows non-ascii identifiers, but not non-ascii
   file names.Since Python 3.5, even though Python supports UTF-8 files, some
   editors or tools don't.
+:implicit-identifier-normalization (W2404): *Python normalizes identifier "%s" to "%s"*
+  Used when compatibility normalization changes an identifier.
 :non-ascii-name (C2401): *%s name "%s" contains a non-ASCII character, consider renaming it.*
   Used when the name contains at least one non-ASCII unicode character. See
   https://peps.python.org/pep-0672/#confusing-features for a background why

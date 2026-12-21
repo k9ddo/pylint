@@ -203,6 +203,31 @@ class TestRunTC:
             ["--exit-zero", join(HERE, "regrtest_data", "syntax_error.py")], code=0
         )
 
+    @pytest.mark.parametrize(
+        ("source", "code"),
+        [
+            ("\ufb01le = 1", 4),
+            ("def example(\u00b5): pass", 4),
+            ("print(obj.\u03d5)", 4),
+            ("\u03c6 = 1", 0),
+            ("e\u0301tage = 1", 0),
+            ("text = '\ufb01le'  # \u00b5", 0),
+        ],
+    )
+    def test_identifier_normalization(
+        self, tmp_path: Path, source: str, code: int
+    ) -> None:
+        module = tmp_path / "identifiers.py"
+        module.write_text(source, encoding="utf-8")
+        self._runtest(
+            [
+                "--disable=all",
+                "--enable=implicit-identifier-normalization",
+                str(module),
+            ],
+            code=code,
+        )
+
     def test_nonexistent_config_file(self) -> None:
         self._runtest(["--rcfile=/tmp/this_file_does_not_exist"], code=32)
 

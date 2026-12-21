@@ -12,6 +12,9 @@ The following checkers are intended to make users are aware of these issues.
 
 from __future__ import annotations
 
+import tokenize
+import unicodedata
+
 from astroid import nodes
 
 from pylint import constants, interfaces, lint
@@ -170,5 +173,33 @@ class NonAsciiNameChecker(base_checker.BaseChecker):
             self._check_name("argument", keyword.arg, keyword)
 
 
+class IdentifierNormalizationChecker(base_checker.BaseTokenChecker):
+    """Check identifier spellings before Python normalizes them in the AST."""
+
+    name = "NonASCII-Checker"
+    msgs = {
+        "W2404": (
+            'Python normalizes identifier "%s" to "%s"',
+            "implicit-identifier-normalization",
+            "Used when compatibility normalization changes an identifier.",
+        ),
+    }
+
+    def process_tokens(self, tokens: list[tokenize.TokenInfo]) -> None:
+        for token in tokens:
+            if token.type != tokenize.NAME or token.string.isascii():
+                continue
+            normalized = unicodedata.normalize("NFKC", token.string)
+            if normalized != unicodedata.normalize("NFC", token.string):
+                self.add_message(
+                    "implicit-identifier-normalization",
+                    line=token.start[0],
+                    col_offset=token.start[1],
+                    args=(token.string, normalized),
+                    confidence=interfaces.HIGH,
+                )
+
+
 def register(linter: lint.PyLinter) -> None:
+    linter.register_checker(IdentifierNormalizationChecker(linter))
     linter.register_checker(NonAsciiNameChecker(linter))
