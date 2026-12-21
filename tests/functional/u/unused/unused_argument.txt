@@ -11,3 +11,4 @@ unused-argument:129:21:129:25:TestClassWithOnlyNew.__new__:Unused argument 'argA
 unused-argument:129:27:129:31:TestClassWithOnlyNew.__new__:Unused argument 'argB':INFERENCE
 unused-argument:157:0:157:None:DataWithoutGeneratedInit.__new__:Unused argument 'args':INFERENCE
 unused-argument:157:0:157:None:DataWithoutGeneratedInit.__new__:Unused argument 'kwargs':INFERENCE
+unused-argument:161:16:161:21:raise_error:Unused argument 'value':HIGH

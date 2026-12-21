@@ -156,3 +156,15 @@ class DataWithoutGeneratedInit:
 
     def __new__(cls, *args, **kwargs):  # [unused-argument, unused-argument]
         return super().__new__(cls)
+
+
+def raise_error(value):  # [unused-argument]
+    raise ValueError
+
+
+def raise_with_argument(value):
+    raise ValueError(value)
+
+
+def unimplemented(value):
+    raise NotImplementedError

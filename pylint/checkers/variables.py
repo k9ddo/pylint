@@ -1858,13 +1858,8 @@ class VariablesChecker(BaseChecker):
         ):
             return
 
-        # Don't check arguments of function which are only raising an exception.
-        if utils.is_error(node):
-            return
-
-        # Don't check arguments of abstract methods or within an interface.
-        is_method = node.is_method()
-        if is_method and node.is_abstract():
+        # Ignore abstract methods and standalone NotImplementedError stubs.
+        if (node.is_method() or utils.is_error(node)) and node.is_abstract():
             return
 
         # Collect everything in one walk of the function instead of three.

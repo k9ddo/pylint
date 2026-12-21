@@ -1,0 +1,3 @@
+Report unused arguments in concrete functions that only raise an exception.
+
+Closes #9935
