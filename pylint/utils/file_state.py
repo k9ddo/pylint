@@ -236,6 +236,7 @@ class FileState:
     def iter_spurious_suppression_messages(
         self,
         msgs_store: MessageDefinitionStore,
+        exemptions: tuple[str, ...] = (),
     ) -> Iterator[
         tuple[
             Literal["useless-suppression", "suppressed-message"],
@@ -244,6 +245,11 @@ class FileState:
         ]
     ]:
         for warning, lines in self._raw_module_msgs_state.items():
+            if exemptions and (
+                warning in exemptions
+                or msgs_store.message_id_store.get_symbol(warning) in exemptions
+            ):
+                continue
             for line, enable in lines.items():
                 if (
                     not enable

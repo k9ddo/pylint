@@ -460,6 +460,15 @@ Standard Checkers
 **Default:**  ``False``
 
 
+.. _useless-suppression-exemptions-option:
+
+--useless-suppression-exemptions
+"""""""""""""""""""""""""""""""
+*Additional message IDs or symbols to exempt from useless-suppression.*
+
+**Default:** ``""``
+
+
 .. _verbose-option:
 
 --verbose
@@ -544,6 +553,8 @@ Standard Checkers
    source-roots = []
 
    unsafe-load-any-extension = false
+
+   useless-suppression-exemptions = []
 
 
 

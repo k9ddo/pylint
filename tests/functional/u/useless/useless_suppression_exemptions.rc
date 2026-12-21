@@ -1,0 +1,2 @@
+[MAIN]
+useless-suppression-exemptions=unused-import,W0612

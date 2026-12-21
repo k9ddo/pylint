@@ -162,6 +162,15 @@ def _make_linter_options(linter: PyLinter) -> Options:
             },
         ),
         (
+            "useless-suppression-exemptions",
+            {
+                "default": "",
+                "type": "csv",
+                "metavar": "<messages>",
+                "help": "Additional message IDs or symbols to exempt from useless-suppression.",
+            },
+        ),
+        (
             "fail-on",
             {
                 "default": "",
