@@ -13,7 +13,7 @@ jobs:
       max-parallel: 2
       matrix:
         revision:
-          - f8560191ff405d06acffb880f2b39dbe3407b5d2
+          - ffbfd0aeb608eb2dba59ed11fc7c2da01b8f7fca
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -33,4 +33,4 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e . --group test
-          python -m pytest -q tests/test_self.py -k identifier_normalization
+          python -m pytest -q tests/test_functional.py -k unused_argument
