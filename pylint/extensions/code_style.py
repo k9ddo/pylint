@@ -85,6 +85,12 @@ class CodeStyleChecker(BaseChecker):
             "to 4 times faster than a float call (after the initial import of math). "
             "This check also catches typos in float calls as a side effect.",
         ),
+        "W6107": (
+            "Converting a set to %s gives an arbitrary order",
+            "unordered-set-conversion",
+            "Use sorted() if the order of the resulting sequence matters.",
+            {"default_enabled": False},
+        ),
     }
     options = (
         (
@@ -103,6 +109,22 @@ class CodeStyleChecker(BaseChecker):
         ),
     )
 
+    def _check_set_conversion(self, node: nodes.Call, name: str) -> None:
+        value = safe_infer(node.args[0])
+        if not value or value.pytype() != "builtins.set":
+            return
+        parent = node.parent
+        if isinstance(parent, nodes.Call) and parent.args and parent.args[0] is node:
+            outer = safe_infer(parent.func)
+            if (
+                isinstance(outer, nodes.FunctionDef)
+                and outer.qname() == "builtins.sorted"
+            ):
+                return
+        self.add_message(
+            "unordered-set-conversion", node=node, args=(name,), confidence=INFERENCE
+        )
+
     def open(self) -> None:
         py_version = self.linter.config.py_version
         self._py36_plus = py_version >= (3, 6)
@@ -112,7 +134,11 @@ class CodeStyleChecker(BaseChecker):
             or self.linter.config.max_line_length
         )
 
-    @only_required_for_messages("prefer-typing-namedtuple", "consider-math-not-float")
+    @only_required_for_messages(
+        "prefer-typing-namedtuple",
+        "consider-math-not-float",
+        "unordered-set-conversion",
+    )
     def visit_call(self, node: nodes.Call) -> None:
         if self._py36_plus:
             called = safe_infer(node.func)
@@ -122,6 +148,12 @@ class CodeStyleChecker(BaseChecker):
                 self.add_message(
                     "prefer-typing-namedtuple", node=node, confidence=INFERENCE
                 )
+            elif (
+                called.qname() in {"builtins.list", "builtins.tuple"}
+                and len(node.args) == 1
+                and self.linter.is_message_enabled("unordered-set-conversion")
+            ):
+                self._check_set_conversion(node, called.name)
             elif called.qname() == "builtins.float":
                 if (
                     node.args

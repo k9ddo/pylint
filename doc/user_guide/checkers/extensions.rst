@@ -92,6 +92,8 @@ Code Style checker Messages
   Using math.inf or math.nan permits to benefit from typing and it is up to 4
   times faster than a float call (after the initial import of math). This check
   also catches typos in float calls as a side effect.
+:unordered-set-conversion (W6107): *Converting a set to %s gives an arbitrary order*
+  Use sorted() if the order of the resulting sequence matters.
 
 
 .. _pylint.extensions.comparison_placement:

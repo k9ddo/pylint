@@ -1,0 +1,4 @@
+unordered-set-conversion:5:8:5:20::Converting a set to list gives an arbitrary order:INFERENCE
+unordered-set-conversion:6:9:6:22::Converting a set to tuple gives an arbitrary order:INFERENCE
+unordered-set-conversion:19:18:19:31:custom:Converting a set to tuple gives an arbitrary order:INFERENCE
+unordered-set-conversion:25:11:25:23:deduplicate:Converting a set to list gives an arbitrary order:INFERENCE

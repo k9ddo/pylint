@@ -1,0 +1,4 @@
+Add the opt-in ``unordered-set-conversion`` check to the code style extension
+for list and tuple conversions that depend on set iteration order.
+
+Closes #4355
