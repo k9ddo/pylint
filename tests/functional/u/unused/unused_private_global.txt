@@ -1,0 +1,2 @@
+unused-private-global:5:0:5:7::Unused private global variable '_UNUSED':HIGH
+unused-private-global:6:0:6:9::Unused private global variable '__PRIVATE':HIGH

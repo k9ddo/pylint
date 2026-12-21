@@ -1,0 +1,4 @@
+Add an opt-in ``unused-private-global`` warning to check private module variables
+when unused public globals are allowed.
+
+Closes #2557

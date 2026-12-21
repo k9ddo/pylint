@@ -638,6 +638,12 @@ MSGS: dict[str, MessageDefinitionTuple] = {
         "Emitted when an index used on an iterable goes beyond the length of that "
         "iterable.",
     ),
+    "W0646": (
+        "Unused private global variable %r",
+        "unused-private-global",
+        "Used when a private module variable is neither read nor exported.",
+        {"default_enabled": False},
+    ),
     "W0644": (
         "Possible unbalanced dict unpacking with %s: "
         "left side has %d label%s, right side has %d value%s",
@@ -1707,6 +1713,7 @@ class VariablesChecker(BaseChecker):
         "invalid-all-object",
         "invalid-all-format",
         "unused-variable",
+        "unused-private-global",
         "undefined-variable",
     )
     def leave_module(self, node: nodes.Module) -> None:
@@ -3636,8 +3643,27 @@ class VariablesChecker(BaseChecker):
                             # when the file will be checked
                             pass
 
+    def _check_private_globals(self, not_consumed: Consumption) -> None:
+        for name, definitions in not_consumed.items():
+            if not utils.is_attr_protected(name):
+                continue
+            for definition in definitions:
+                if (
+                    isinstance(definition, nodes.AssignName)
+                    and isinstance(definition.parent, (nodes.Assign, nodes.AnnAssign))
+                    and not in_type_checking_block(definition)
+                ):
+                    self.add_message(
+                        "unused-private-global",
+                        node=definition,
+                        args=(name,),
+                        confidence=HIGH,
+                    )
+
     def _check_globals(self, not_consumed: Consumption) -> None:
         if self._allow_global_unused_variables:
+            if self.linter.is_message_enabled("unused-private-global"):
+                self._check_private_globals(not_consumed)
             return
         for name, node_lst in not_consumed.items():
             for node in node_lst:

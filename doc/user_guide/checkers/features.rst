@@ -1576,3 +1576,5 @@ Variables checker Messages
   Invalid assignment to self or cls in instance or class method respectively.
 :unbalanced-dict-unpacking (W0644): *Possible unbalanced dict unpacking with %s: left side has %d label%s, right side has %d value%s*
   Used when there is an unbalanced dict unpacking in assignment or for loop
+:unused-private-global (W0646): *Unused private global variable %r*
+  Used when a private module variable is neither read nor exported.
