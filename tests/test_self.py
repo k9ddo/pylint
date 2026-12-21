@@ -203,6 +203,28 @@ class TestRunTC:
             ["--exit-zero", join(HERE, "regrtest_data", "syntax_error.py")], code=0
         )
 
+    @pytest.mark.parametrize(
+        ("expression", "status"),
+        [
+            ("empty and empty[0]", 0),
+            ("number or number[0]", 0),
+            ("empty or empty[0]", 2),
+            ("number and number[0]", 2),
+            ("empty[0] and empty", 2),
+        ],
+    )
+    def test_short_circuited_subscript(
+        self, tmp_path: Path, expression: str, status: int
+    ) -> None:
+        module = tmp_path / "guard.py"
+        module.write_text(
+            f"empty = None\nnumber = 1\nif {expression}:\n    pass\n", encoding="utf-8"
+        )
+        self._runtest(
+            ["--disable=all", "--enable=unsubscriptable-object", str(module)],
+            code=status,
+        )
+
     def test_nonexistent_config_file(self) -> None:
         self._runtest(["--rcfile=/tmp/this_file_does_not_exist"], code=32)
 

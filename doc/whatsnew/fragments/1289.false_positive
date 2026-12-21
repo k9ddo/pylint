@@ -1,0 +1,3 @@
+Avoid ``unsubscriptable-object`` when a constant name short-circuits its own subscript.
+
+Closes #1289

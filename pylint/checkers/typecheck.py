@@ -2340,6 +2340,28 @@ accessed. Python regular expressions are accepted.",
                     confidence=INFERENCE,
                 )
 
+    @staticmethod
+    def _subscript_is_short_circuited(
+        node: nodes.Subscript, inferred: nodes.NodeNG
+    ) -> bool:
+        """Check for a constant name guarding its own subscript."""
+        parent = node.parent
+        if not (
+            isinstance(parent, nodes.BoolOp)
+            and isinstance(node.value, nodes.Name)
+            and isinstance(inferred, nodes.Const)
+        ):
+            return False
+        index = parent.values.index(node)
+        if not index:
+            return False
+        guard = parent.values[index - 1]
+        return (
+            isinstance(guard, nodes.Name)
+            and guard.name == node.value.name
+            and bool(inferred.value) == (parent.op == "or")
+        )
+
     @only_required_for_messages(
         "unsubscriptable-object",
         "unsupported-assignment-operation",
@@ -2402,6 +2424,7 @@ accessed. Python regular expressions are accepted.",
             supported_protocol
             and not supported_protocol(inferred, node)
             and not utils.in_type_checking_block(node)
+            and not self._subscript_is_short_circuited(node, inferred)
         ):
             self.add_message(msg, args=node.value.as_string(), node=node.value)
 
