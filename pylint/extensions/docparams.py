@@ -6,7 +6,6 @@
 
 from __future__ import annotations
 
-import re
 from typing import TYPE_CHECKING
 
 from astroid import nodes
@@ -203,9 +202,7 @@ class DocstringParameterChecker(BaseChecker):
         )
         self.check_constructor_params_are_not_documented_twice(node, node_doc)
 
-        # skip functions that match the 'no-docstring-rgx' config option
-        no_docstring_rgx = self.linter.config.no_docstring_rgx
-        if no_docstring_rgx and re.match(no_docstring_rgx, node.name):
+        if checker_utils.is_docstring_exempt(node.name, self.linter.config):
             return
 
         # skip functions smaller than 'docstring-min-length'
@@ -297,9 +294,7 @@ class DocstringParameterChecker(BaseChecker):
         if self._is_shorter_than_min_length(node):
             return
 
-        # skip functions that match the 'no-docstring-rgx' config option
-        no_docstring_rgx = self.linter.config.no_docstring_rgx
-        if no_docstring_rgx and re.match(no_docstring_rgx, func_node.name):
+        if checker_utils.is_docstring_exempt(func_node.name, self.linter.config):
             return
 
         expected_excs = utils.possible_exc_types(node)
@@ -356,9 +351,7 @@ class DocstringParameterChecker(BaseChecker):
 
         func_node: nodes.FunctionDef = node.frame()
 
-        # skip functions that match the 'no-docstring-rgx' config option
-        no_docstring_rgx = self.linter.config.no_docstring_rgx
-        if no_docstring_rgx and re.match(no_docstring_rgx, func_node.name):
+        if checker_utils.is_docstring_exempt(func_node.name, self.linter.config):
             return
 
         doc = utils.docstringify(
@@ -386,9 +379,7 @@ class DocstringParameterChecker(BaseChecker):
 
         func_node: nodes.FunctionDef = node.frame()
 
-        # skip functions that match the 'no-docstring-rgx' config option
-        no_docstring_rgx = self.linter.config.no_docstring_rgx
-        if no_docstring_rgx and re.match(no_docstring_rgx, func_node.name):
+        if checker_utils.is_docstring_exempt(func_node.name, self.linter.config):
             return
 
         doc = utils.docstringify(

@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import _string
+import argparse
 import builtins
 import fnmatch
 import itertools
@@ -1722,6 +1723,13 @@ def is_subclass_of(child: nodes.ClassDef, parent: nodes.ClassDef) -> bool:
         except astroid.exceptions._NonDeducibleTypeHierarchy:
             continue
     return False
+
+
+def is_docstring_exempt(name: str, config: argparse.Namespace) -> bool:
+    """Return whether a name matches a configured docstring exemption."""
+    return config.no_docstring_rgx.match(name) is not None or any(
+        pattern.match(name) for pattern in config.no_docstring_rgxs
+    )
 
 
 @lru_cache(maxsize=1024)

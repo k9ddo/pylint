@@ -91,11 +91,14 @@ You'll be notified of **missing parameter documentation** but also of
 often arise when parameters are renamed automatically in the code, but not in
 the documentation.
 
-:ref:`no-docstring-rgx <no-docstring-rgx-option>` also skips all ``docparams``
+:ref:`no-docstring-rgx <no-docstring-rgx-option>` and
+:ref:`no-docstring-rgxs <no-docstring-rgxs-option>` skip all ``docparams``
 checks on matching functions and methods, even when they have a docstring.
 The default pattern (``^_``) matches names that start with an underscore. To check ``__init__`` while leaving other
 underscore-prefixed names exempt, set ``no-docstring-rgx=^(?!__init__$)_``
 in the ``BASIC`` section of your ``.pylintrc``.
+To keep the default pattern and exempt additional names, use
+``no-docstring-rgxs=^forward$,^Generated``.
 
 Constructor parameters can be documented in either the class docstring or
 the ``__init__`` docstring, but not both::

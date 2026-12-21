@@ -808,6 +808,15 @@ Standard Checkers
 **Default:**  ``re.compile('^_')``
 
 
+.. _no-docstring-rgxs-option:
+
+--no-docstring-rgxs
+"""""""""""""""""""
+*Comma-separated regular expressions that exempt additional function and class names from docstring requirements. Matching functions also skip docparams checks.*
+
+**Default:** ``""``
+
+
 .. _paramspec-rgx-option:
 
 --paramspec-rgx
@@ -947,6 +956,8 @@ Standard Checkers
    name-group = []
 
    no-docstring-rgx = "^_"
+
+   no-docstring-rgxs = []
 
    # paramspec-rgx =
 

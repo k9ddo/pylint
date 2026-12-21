@@ -86,6 +86,17 @@ class DocStringChecker(_BasicChecker):
             },
         ),
         (
+            "no-docstring-rgxs",
+            {
+                "default": "",
+                "type": "regexp_csv",
+                "metavar": "<regexps>",
+                "help": "Comma-separated regular expressions that exempt additional "
+                "function and class names from docstring requirements. Matching "
+                "functions also skip docparams checks.",
+            },
+        ),
+        (
             "docstring-min-length",
             {
                 "default": -1,
@@ -108,12 +119,12 @@ class DocStringChecker(_BasicChecker):
 
     @utils.only_required_for_messages("missing-class-docstring", "empty-docstring")
     def visit_classdef(self, node: nodes.ClassDef) -> None:
-        if self.linter.config.no_docstring_rgx.match(node.name) is None:
+        if not utils.is_docstring_exempt(node.name, self.linter.config):
             self._check_docstring("class", node)
 
     @utils.only_required_for_messages("missing-function-docstring", "empty-docstring")
     def visit_functiondef(self, node: nodes.FunctionDef) -> None:
-        if self.linter.config.no_docstring_rgx.match(node.name) is None:
+        if not utils.is_docstring_exempt(node.name, self.linter.config):
             ftype = "method" if node.is_method() else "function"
             if (
                 is_property_setter(node)
