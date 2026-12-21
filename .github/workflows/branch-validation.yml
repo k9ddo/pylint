@@ -13,13 +13,7 @@ jobs:
       max-parallel: 2
       matrix:
         revision:
-          - 69f4dfaa430bc123c5336e53cbc22a8bafe9629e
-          - 87d3b65c38c7586e269bef3d0bbe273b088cf09d
-          - 7630d54141227e74ea1467fe1ea1cef696a98f02
-          - ca410aa34fe7b6dac8d1f45849f4daa92fe3da1d
-          - d11b928c49b2ff758a24108ab413a7121258a3ff
-          - 71b98d24f749f0a89603fa5950a5ff19de1cacc6
-          - f3c81a56939d46e263031d1883cd72f2a91fea66
+          - f8560191ff405d06acffb880f2b39dbe3407b5d2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -35,3 +29,8 @@ jobs:
         run: pre-commit run ruff-check --from-ref HEAD^ --to-ref HEAD --show-diff-on-failure
       - if: success() || failure()
         run: pre-commit run black --from-ref HEAD^ --to-ref HEAD --show-diff-on-failure
+      - if: success() || failure()
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e . --group test
+          python -m pytest -q tests/test_self.py -k identifier_normalization
