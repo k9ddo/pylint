@@ -1,0 +1,4 @@
+Add an opt-in ``logging-duplicate-traceback`` check for exception handlers
+that log a traceback immediately before propagating the exception.
+
+Closes #3241

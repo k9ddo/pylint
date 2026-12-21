@@ -63,6 +63,12 @@ MSGS: dict[str, MessageDefinitionTuple] = (
             "If logging-not-lazy is disabled then "
             "you can use % formatting as normal.",
         ),
+        "W1204": (
+            "Logging a traceback before raising may report it twice",
+            "logging-duplicate-traceback",
+            "Avoid logging a traceback when it will propagate to the caller.",
+            {"default_enabled": False},
+        ),
         "E1200": (
             "Unsupported logging format character %r (%#02x) at index %d",
             "logging-unsupported-format",
@@ -220,6 +226,28 @@ class LoggingChecker(checkers.BaseChecker):
                 return
         self._check_log_method(node, name)
 
+    def _check_duplicate_traceback(self, node: nodes.Call, name: str) -> None:
+        statement = node.parent
+        if not isinstance(statement, nodes.Expr) or not isinstance(
+            statement.parent, nodes.ExceptHandler
+        ):
+            return
+        following = statement.next_sibling()
+        if not isinstance(following, nodes.Raise):
+            return
+        if isinstance(following.cause, nodes.Const) and following.cause.value is None:
+            return
+
+        logs_traceback = name == "exception"
+        for keyword in node.keywords:
+            if keyword.arg == "exc_info":
+                logs_traceback = (
+                    isinstance(keyword.value, nodes.Const)
+                    and keyword.value.value is True
+                )
+        if logs_traceback:
+            self.add_message("logging-duplicate-traceback", node=node, confidence=HIGH)
+
     def _check_log_method(self, node: nodes.Call, name: str) -> None:
         """Checks calls to logging.log(level, format, *format_args)."""
         if name == "log":
@@ -236,6 +264,9 @@ class LoggingChecker(checkers.BaseChecker):
             format_pos = 0
         else:
             return
+
+        if self.linter.is_message_enabled("logging-duplicate-traceback"):
+            self._check_duplicate_traceback(node, name)
 
         match format_arg := node.args[format_pos]:
             case nodes.BinOp():

@@ -1,0 +1,2 @@
+logging-duplicate-traceback:7:4:7:38::Logging a traceback before raising may report it twice:HIGH
+logging-duplicate-traceback:13:4:13:42::Logging a traceback before raising may report it twice:HIGH

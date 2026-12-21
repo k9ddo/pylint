@@ -701,6 +701,8 @@ Logging checker Messages
   parameters as arguments. If logging-format-interpolation is disabled then you
   can use str.format. If logging-not-lazy is disabled then you can use %
   formatting as normal.
+:logging-duplicate-traceback (W1204): *Logging a traceback before raising may report it twice*
+  Avoid logging a traceback when it will propagate to the caller.
 
 
 .. _looping-through-iterator-checker:
