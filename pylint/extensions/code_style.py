@@ -11,13 +11,29 @@ from astroid import nodes
 
 from pylint.checkers import BaseChecker, utils
 from pylint.checkers.utils import only_required_for_messages, safe_infer
-from pylint.interfaces import INFERENCE
+from pylint.interfaces import HIGH, INFERENCE
 
 if TYPE_CHECKING:
     from pylint.lint import PyLinter
 
 
 _KeyTuple = tuple[type[nodes.NodeNG], str]
+
+_BINARY_OPERATORS = {
+    "+": "add",
+    "-": "sub",
+    "*": "mul",
+    "@": "matmul",
+    "/": "truediv",
+    "//": "floordiv",
+    "%": "mod",
+    "**": "pow",
+    "<<": "lshift",
+    ">>": "rshift",
+    "&": "and_",
+    "|": "or_",
+    "^": "xor",
+}
 
 
 class CodeStyleChecker(BaseChecker):
@@ -85,6 +101,11 @@ class CodeStyleChecker(BaseChecker):
             "to 4 times faster than a float call (after the initial import of math). "
             "This check also catches typos in float calls as a side effect.",
         ),
+        "R6108": (
+            "Consider using operator.%s instead of a lambda",
+            "consider-using-operator",
+            "A binary operation can be passed directly as an operator function.",
+        ),
     }
     options = (
         (
@@ -102,6 +123,27 @@ class CodeStyleChecker(BaseChecker):
             },
         ),
     )
+
+    @only_required_for_messages("consider-using-operator")
+    def visit_lambda(self, node: nodes.Lambda) -> None:
+        """Recognize binary operations passed as positional callbacks."""
+        if not isinstance(node.parent, nodes.Call) or node not in node.parent.args:
+            return
+        args = node.args
+        if args.defaults or args.kwonlyargs or args.vararg or args.kwarg:
+            return
+        match node.body:
+            case nodes.BinOp(
+                left=nodes.Name(name=left), right=nodes.Name(name=right)
+            ) as op:
+                operator = _BINARY_OPERATORS.get(op.op)
+                if operator and [arg.name for arg in args.arguments] == [left, right]:
+                    self.add_message(
+                        "consider-using-operator",
+                        node=node,
+                        args=(operator,),
+                        confidence=HIGH,
+                    )
 
     def open(self) -> None:
         py_version = self.linter.config.py_version

@@ -1,0 +1,3 @@
+Add ``consider-using-operator`` to the code style extension for simple binary lambda callbacks.
+
+Closes #6495

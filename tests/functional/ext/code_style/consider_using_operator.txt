@@ -1,0 +1,2 @@
+consider-using-operator:6:10:6:28:callbacks.<lambda>:Consider using operator.add instead of a lambda:HIGH
+consider-using-operator:7:10:7:28:callbacks.<lambda>:Consider using operator.sub instead of a lambda:HIGH
