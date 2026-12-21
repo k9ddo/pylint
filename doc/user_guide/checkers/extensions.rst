@@ -92,6 +92,8 @@ Code Style checker Messages
   Using math.inf or math.nan permits to benefit from typing and it is up to 4
   times faster than a float call (after the initial import of math). This check
   also catches typos in float calls as a side effect.
+:redundant-loop-guard (R6109): *Iterate over %s directly without checking whether it is empty*
+  A for loop over an empty container already skips its body.
 
 
 .. _pylint.extensions.comparison_placement:

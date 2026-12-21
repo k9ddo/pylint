@@ -85,6 +85,11 @@ class CodeStyleChecker(BaseChecker):
             "to 4 times faster than a float call (after the initial import of math). "
             "This check also catches typos in float calls as a side effect.",
         ),
+        "R6109": (
+            "Iterate over %s directly without checking whether it is empty",
+            "redundant-loop-guard",
+            "A for loop over an empty container already skips its body.",
+        ),
     }
     options = (
         (
@@ -163,10 +168,44 @@ class CodeStyleChecker(BaseChecker):
         if isinstance(node.iter, nodes.List):
             self.add_message("consider-using-tuple", node=node.iter)
 
-    @only_required_for_messages("consider-using-assignment-expr")
+    @only_required_for_messages(
+        "consider-using-assignment-expr", "redundant-loop-guard"
+    )
     def visit_if(self, node: nodes.If) -> None:
+        if not node.orelse and len(node.body) == 1:
+            loop = node.body[0]
+            if isinstance(loop, nodes.For) and not loop.orelse:
+                self._check_loop_guard(node, loop)
         if self._py38_plus:
             self._check_consider_using_assignment_expr(node)
+
+    def _check_loop_guard(self, node: nodes.If, loop: nodes.For) -> None:
+        if not isinstance(loop.iter, nodes.Name):
+            return
+        test = node.test
+        if isinstance(test, nodes.Compare) and len(test.ops) == 1:
+            op, right = test.ops[0]
+            if op == ">" and isinstance(right, nodes.Const) and right.value == 0:
+                call = test.left
+                if not isinstance(call, nodes.Call) or len(call.args) != 1:
+                    return
+                func = safe_infer(call.func)
+                if not (
+                    isinstance(func, nodes.FunctionDef) and func.qname() == "builtins.len"
+                ):
+                    return
+                test = call.args[0]
+            elif op == "!=" and isinstance(right, nodes.List) and not right.elts:
+                test = test.left
+        if not isinstance(test, nodes.Name) or test.name != loop.iter.name:
+            return
+        if isinstance(safe_infer(test), (nodes.List, nodes.Tuple, nodes.Dict, nodes.Set)):
+            self.add_message(
+                "redundant-loop-guard",
+                node=node,
+                args=(test.name,),
+                confidence=INFERENCE,
+            )
 
     def _check_dict_consider_namedtuple_dataclass(self, node: nodes.Dict) -> None:
         """Check if dictionary values can be replaced by Namedtuple or Dataclass."""

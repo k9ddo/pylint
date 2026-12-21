@@ -203,6 +203,28 @@ class TestRunTC:
             ["--exit-zero", join(HERE, "regrtest_data", "syntax_error.py")], code=0
         )
 
+    @pytest.mark.parametrize(
+        ("guard", "status"),
+        [("items", 8), ("len(items) > 0", 8), ("items != []", 8), ("items is not None", 0)],
+    )
+    def test_redundant_loop_guard(
+        self, tmp_path: Path, guard: str, status: int
+    ) -> None:
+        module = tmp_path / "guard.py"
+        module.write_text(
+            f"items = [1, 2]\nif {guard}:\n    for item in items:\n        print(item)\n",
+            encoding="utf-8",
+        )
+        self._runtest(
+            [
+                "--load-plugins=pylint.extensions.code_style",
+                "--disable=all",
+                "--enable=redundant-loop-guard",
+                str(module),
+            ],
+            code=status,
+        )
+
     def test_nonexistent_config_file(self) -> None:
         self._runtest(["--rcfile=/tmp/this_file_does_not_exist"], code=32)
 
