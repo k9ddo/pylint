@@ -663,6 +663,7 @@ All messages in the refactor category:
    refactor/simplifiable-if-expression
    refactor/simplifiable-if-statement
    refactor/simplify-boolean-expression
+   refactor/single-element-tuple-annotation
    refactor/stop-iteration-return
    refactor/super-with-arguments
    refactor/too-complex
