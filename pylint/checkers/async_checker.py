@@ -16,6 +16,7 @@ from astroid import nodes
 from pylint import checkers
 from pylint.checkers import utils as checker_utils
 from pylint.checkers.utils import decorated_with
+from pylint.interfaces import INFERENCE
 
 if TYPE_CHECKING:
     from pylint.lint import PyLinter
@@ -38,7 +39,27 @@ class AsyncChecker(checkers.BaseChecker):
             "that does not implement the async context management protocol.",
             {"minversion": (3, 5)},
         ),
+        "W1702": (
+            "Coroutine call is neither awaited nor used",
+            "unused-coroutine",
+            "Await the coroutine or pass it to a task scheduler.",
+        ),
     }
+
+    @checker_utils.only_required_for_messages("unused-coroutine")
+    def visit_expr(self, node: nodes.Expr) -> None:
+        """Only a standalone call discards the coroutine immediately."""
+        if not isinstance(node.value, nodes.Call):
+            return
+        target = checker_utils.safe_infer(node.value.func)
+        while isinstance(target, astroid.UnboundMethod):
+            target = target._proxied
+        if (
+            isinstance(target, nodes.AsyncFunctionDef)
+            and not target.decorators
+            and not target.is_generator()
+        ):
+            self.add_message("unused-coroutine", node=node.value, confidence=INFERENCE)
 
     def open(self) -> None:
         self._mixin_class_rgx = self.linter.config.mixin_class_rgx

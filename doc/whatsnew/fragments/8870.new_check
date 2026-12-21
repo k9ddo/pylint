@@ -1,0 +1,4 @@
+Report ``unused-coroutine`` when a standalone call discards a coroutine
+returned by an async function or method.
+
+Closes #8870

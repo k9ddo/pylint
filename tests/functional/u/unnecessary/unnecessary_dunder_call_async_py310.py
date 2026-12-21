@@ -12,4 +12,4 @@ class MyClass:
 
 
 MyClass().__aiter__()  # [unnecessary-dunder-call]
-MyClass().__anext__()  # [unnecessary-dunder-call]
+MyClass().__anext__()  # [unnecessary-dunder-call,unused-coroutine]

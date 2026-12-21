@@ -1,3 +1,4 @@
+unused-coroutine:8:4:8:12:main:Coroutine call is neither awaited nor used:INFERENCE
 await-outside-async:12:10:12:24:not_async:'await' should be used within an async function:UNDEFINED
 await-outside-async:25:8:25:30:func2.inner_func:'await' should be used within an async function:UNDEFINED
 await-outside-async:34:16:34:30:func3.<lambda>:'await' should be used within an async function:UNDEFINED

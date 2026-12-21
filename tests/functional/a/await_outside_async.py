@@ -5,7 +5,7 @@ async def nested():
     return 42
 
 async def main():
-    nested()
+    nested()  # [unused-coroutine]
     print(await nested())  # This is okay
 
 def not_async():

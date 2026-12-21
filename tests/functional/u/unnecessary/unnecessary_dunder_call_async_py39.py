@@ -12,4 +12,4 @@ class MyClass:
 
 
 MyClass().__aiter__()
-MyClass().__anext__()
+MyClass().__anext__()  # [unused-coroutine]

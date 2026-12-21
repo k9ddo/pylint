@@ -31,6 +31,8 @@ Async checker Messages
   Used when an async context manager is used with an object that does not
   implement the async context management protocol. This message can't be
   emitted when using Python < 3.5.
+:unused-coroutine (W1702): *Coroutine call is neither awaited nor used*
+  Await the coroutine or pass it to a task scheduler.
 
 
 .. _bad-chained-comparison-checker:
