@@ -127,6 +127,12 @@ class DocstringParameterChecker(BaseChecker):
             "missing-any-param-doc",
             "Please add parameter and/or type documentation.",
         ),
+        "W9023": (
+            '"%s" already typed in the signature',
+            "redundant-param-type-doc",
+            "Remove parameter types from the docstring when annotations are present.",
+            {"default_enabled": False},
+        ),
     }
 
     options = (
@@ -602,7 +608,18 @@ class DocstringParameterChecker(BaseChecker):
             expected_but_ignored_argument_names,
             warning_node,
         )
-        params_with_type |= utils.args_with_annotation(arguments_node)
+        annotated = utils.args_with_annotation(arguments_node)
+        duplicated = (
+            params_with_type & annotated
+        ) - expected_but_ignored_argument_names
+        if duplicated:
+            self.add_message(
+                "redundant-param-type-doc",
+                args=(", ".join(sorted(duplicated)),),
+                node=warning_node,
+                confidence=HIGH,
+            )
+        params_with_type |= annotated
 
         if not tolerate_missing_params:
             missing_param_doc = (expected_argument_names - params_with_doc) - (

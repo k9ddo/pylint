@@ -1,0 +1,2 @@
+redundant-param-type-doc:4:0:4:9:greet:"""name"" already typed in the signature":HIGH
+redundant-param-type-doc:22:0:22:11:display:"""alpha, zeta"" already typed in the signature":HIGH

@@ -1,0 +1,4 @@
+Add an opt-in ``redundant-param-type-doc`` check to ``docparams`` for parameters
+typed both in the signature and in the docstring.
+
+Closes #8944
