@@ -203,6 +203,32 @@ class TestRunTC:
             ["--exit-zero", join(HERE, "regrtest_data", "syntax_error.py")], code=0
         )
 
+    @pytest.mark.parametrize(
+        ("source", "code"),
+        [
+            ("x = .5", 16),
+            ("x = 1.", 16),
+            ("x = -1.E-3", 16),
+            ("x = .5j", 16),
+            ("x = 0.5, 1.0, 1e3, 2.0j, 1_000.0", 0),
+            ("x = '.5'  # 1.", 0),
+        ],
+    )
+    def test_float_literal_extension(
+        self, tmp_path: Path, source: str, code: int
+    ) -> None:
+        module = tmp_path / "numbers_example.py"
+        module.write_text(source, encoding="utf-8")
+        self._runtest(
+            [
+                "--load-plugins=pylint.extensions.float_literal",
+                "--disable=all",
+                "--enable=incomplete-float-literal",
+                str(module),
+            ],
+            code=code,
+        )
+
     def test_nonexistent_config_file(self) -> None:
         self._runtest(["--rcfile=/tmp/this_file_does_not_exist"], code=32)
 

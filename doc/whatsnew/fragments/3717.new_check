@@ -1,0 +1,3 @@
+Add the optional ``float_literal`` extension to check for missing digits around decimal points.
+
+Closes #3717

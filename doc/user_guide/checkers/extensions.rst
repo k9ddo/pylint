@@ -20,6 +20,7 @@ Pylint provides the following optional plugins:
 - :ref:`pylint.extensions.dunder`
 - :ref:`pylint.extensions.empty_comment`
 - :ref:`pylint.extensions.eq_without_hash`
+- :ref:`pylint.extensions.float_literal`
 - :ref:`pylint.extensions.for_any_all`
 - :ref:`pylint.extensions.magic_value`
 - :ref:`pylint.extensions.mccabe`
@@ -364,6 +365,20 @@ Eq-Without-Hash checker Messages
 :eq-without-hash (W1641): *Implementing __eq__ without also implementing __hash__*
   Used when a class implements __eq__ but not __hash__. Objects get None as
   their default __hash__ implementation if they also implement __eq__.
+
+
+.. _pylint.extensions.float_literal:
+
+Float-Literal checker
+~~~~~~~~~~~~~~~~~~~~~
+
+This checker is provided by ``pylint.extensions.float_literal``.
+Verbatim name of the checker is ``float-literal``.
+
+Float-Literal checker Messages
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+:incomplete-float-literal (C3801): *Write digits on both sides of the decimal point*
+  Used when a literal lacks a digit on either side of the decimal point.
 
 
 .. _pylint.extensions.private_import:
