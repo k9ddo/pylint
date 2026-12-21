@@ -408,7 +408,7 @@ class RefactoringChecker(checkers.BaseTokenChecker):
             'Unnecessary "%s" after "return", %s',
             "no-else-return",
             "Used in order to highlight an unnecessary block of "
-            "code following an if, or a try/except containing a return statement. "
+            "code following an if containing a return statement. "
             "As such, it will warn when it encounters an else "
             "following a chain of ifs, all of them containing a "
             "return statement.",
@@ -627,6 +627,11 @@ class RefactoringChecker(checkers.BaseTokenChecker):
             "Emitted when a boolean condition contains a chain of comparisons that "
             "is logically contradictory and can never be true (e.g. ``a > b and b > a``).",
         ),
+        "R1741": (
+            'Unnecessary "%s" after "return", %s',
+            "no-try-else-return",
+            "Used when all exception handlers return and the try statement has an else clause.",
+        ),
     }
     options = (
         (
@@ -842,11 +847,15 @@ class RefactoringChecker(checkers.BaseTokenChecker):
         )
         self._init()
 
-    @utils.only_required_for_messages("too-many-nested-blocks", "no-else-return")
+    @utils.only_required_for_messages(
+        "too-many-nested-blocks", "no-try-else-return", "no-else-raise"
+    )
     def visit_try(self, node: nodes.Try) -> None:
         self._check_nested_blocks(node)
 
-        self._check_superfluous_else_return(node)
+        self._check_superfluous_else(
+            node, msg_id="no-try-else-return", returning_node_class=nodes.Return
+        )
         self._check_superfluous_else_raise(node)
 
     visit_while = visit_try

@@ -1,0 +1,5 @@
+Split ``no-try-else-return`` from ``no-else-return`` so that redundant
+``else`` clauses on ``try`` and ``if`` can be configured independently.
+To suppress both, disable both messages.
+
+Closes #8155

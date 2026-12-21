@@ -896,10 +896,9 @@ Refactoring checker Messages
   operations, such as for iteration, with statement assignment and exception
   handler assignment.
 :no-else-return (R1705): *Unnecessary "%s" after "return", %s*
-  Used in order to highlight an unnecessary block of code following an if, or a
-  try/except containing a return statement. As such, it will warn when it
-  encounters an else following a chain of ifs, all of them containing a return
-  statement.
+  Used in order to highlight an unnecessary block of code following an if
+  containing a return statement. As such, it will warn when it encounters an
+  else following a chain of ifs, all of them containing a return statement.
 :consider-using-ternary (R1706): *Consider using ternary (%s)*
   Used when one of known pre-python 2.5 ternary syntax is used.
 :trailing-comma-tuple (R1707): *Disallow trailing comma tuple*
@@ -1017,6 +1016,9 @@ Refactoring checker Messages
 :impossible-comparison (R1739): *This comparison always evaluates to False*
   Emitted when a boolean condition contains a chain of comparisons that is
   logically contradictory and can never be true (e.g. ``a > b and b > a``).
+:no-try-else-return (R1741): *Unnecessary "%s" after "return", %s*
+  Used when all exception handlers return and the try statement has an else
+  clause.
 :unnecessary-negation (C0117): *Consider changing "%s" to "%s"*
   Used when a boolean expression contains an unneeded negation, e.g. when two
   negation operators cancel each other out.

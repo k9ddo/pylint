@@ -111,7 +111,7 @@ def bar4(x):
 
 # pylint: disable = bare-except
 def try_one_except() -> bool:
-    try:  # [no-else-return]
+    try:  # [no-try-else-return]
         print('asdf')
     except:
         print("bad")
@@ -121,7 +121,7 @@ def try_one_except() -> bool:
 
 
 def try_multiple_except() -> bool:
-    try:  # [no-else-return]
+    try:  # [no-try-else-return]
         print('asdf')
     except TypeError:
         print("bad")
@@ -192,3 +192,16 @@ def try_finally_raise():
         current_tags["result"] = "success"
     finally:
         print("inside finally")
+
+
+def independently_disabled(value):
+    # pylint: disable=no-try-else-return
+    if value is None:  # [no-else-return]
+        return 0
+    else:
+        try:
+            result = int(value)
+        except ValueError:
+            return 0
+        else:
+            return result + 1
