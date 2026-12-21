@@ -632,6 +632,7 @@ All messages in the refactor category:
    refactor/consider-using-max-builtin
    refactor/consider-using-min-builtin
    refactor/consider-using-namedtuple-or-dataclass
+   refactor/consider-using-operator
    refactor/consider-using-set-comprehension
    refactor/consider-using-sys-exit
    refactor/consider-using-ternary
