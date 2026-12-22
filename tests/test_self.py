@@ -1862,8 +1862,16 @@ class TestCallbackOptions:
     @pytest.mark.parametrize(
         ("filename", "config", "enabled"),
         [
-            ("pyproject.toml", "[tool.pylint.main]\nenable-all-extensions = true", True),
-            ("pyproject.toml", "[tool.pylint.main]\nenable-all-extensions = false", False),
+            (
+                "pyproject.toml",
+                "[tool.pylint.main]\nenable-all-extensions = true",
+                True,
+            ),
+            (
+                "pyproject.toml",
+                "[tool.pylint.main]\nenable-all-extensions = false",
+                False,
+            ),
             ("pylintrc", "[MAIN]\nenable-all-extensions=yes", True),
             ("pylintrc", "[MAIN]\nenable-all-extensions=no", False),
         ],
