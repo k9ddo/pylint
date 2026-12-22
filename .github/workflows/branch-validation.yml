@@ -13,12 +13,17 @@ jobs:
       max-parallel: 2
       matrix:
         revision:
-          - 344753daf7fa57fd9e230e50dd080124f6bab762
+          - e24be43cc4295a572688476773f9851fab7548d5
+          - 4755f9a4f259000bbe71c361c95481a8e977d673
+          - 53e36c7a0d8eccc98a57c7fcf3864e064050b03a
+          - a8bc8847112a35d14e00c4883e6473a8f889583e
+          - ea01058c850c2a01487030c94820bb9c4118005b
+          - 77ebe07d1fdc2fd6ad1817fe897c02eebc70a7b3
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ matrix.revision }}
-          fetch-depth: 3
+          fetch-depth: 6
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -33,4 +38,4 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e . --group test
-          python -m pytest -q tests/test_self.py -k float_literal_extension
+          python -m pytest -q tests/test_self.py tests/test_functional.py -k 'float_literal_extension or redundant_loop_guard or enable_all_extensions or consider_using_operator or single_element_tuple_annotation or identifier_normalization'
