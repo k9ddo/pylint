@@ -205,7 +205,12 @@ class TestRunTC:
 
     @pytest.mark.parametrize(
         ("guard", "status"),
-        [("items", 8), ("len(items) > 0", 8), ("items != []", 8), ("items is not None", 0)],
+        [
+            ("items", 8),
+            ("len(items) > 0", 8),
+            ("items != []", 8),
+            ("items is not None", 0),
+        ],
     )
     def test_redundant_loop_guard(
         self, tmp_path: Path, guard: str, status: int

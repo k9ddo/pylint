@@ -191,7 +191,8 @@ class CodeStyleChecker(BaseChecker):
                     return
                 func = safe_infer(call.func)
                 if not (
-                    isinstance(func, nodes.FunctionDef) and func.qname() == "builtins.len"
+                    isinstance(func, nodes.FunctionDef)
+                    and func.qname() == "builtins.len"
                 ):
                     return
                 test = call.args[0]
@@ -199,7 +200,9 @@ class CodeStyleChecker(BaseChecker):
                 test = test.left
         if not isinstance(test, nodes.Name) or test.name != loop.iter.name:
             return
-        if isinstance(safe_infer(test), (nodes.List, nodes.Tuple, nodes.Dict, nodes.Set)):
+        if isinstance(
+            safe_infer(test), (nodes.List, nodes.Tuple, nodes.Dict, nodes.Set)
+        ):
             self.add_message(
                 "redundant-loop-guard",
                 node=node,
